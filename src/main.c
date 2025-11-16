@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "argtable3.h"
 #include "runner.h"
 
@@ -5,9 +6,10 @@
 #define STR_PLACE_HOLDER "<str>"
 
 struct arg_lit *verb, *help, *version;
-struct arg_int *max_cpu_time, *max_real_time, *max_memory, *max_stack, *memory_limit_check_only,
-        *max_process_number, *max_output_size, *uid, *gid;
-struct arg_str *exe_path, *input_path, *output_path, *error_path, *args, *env, *log_path, *seccomp_rule_name;
+struct arg_int *max_cpu_time, *max_real_time, *memory_limit_check_only,
+        *max_process_number, *uid, *gid;
+struct arg_str *exe_path, *input_path, *output_path, *error_path, *args, *env, *log_path, *seccomp_rule_name,
+        *max_memory, *max_stack, *max_output_size;
 struct arg_end *end;
 
 int main(int argc, char *argv[]) {
@@ -16,11 +18,11 @@ int main(int argc, char *argv[]) {
             version = arg_litn(NULL, "version", 0, 1, "Display Version Info And Exit"),
             max_cpu_time = arg_intn(NULL, "max_cpu_time", INT_PLACE_HOLDER, 0, 1, "Max CPU Time (ms)"),
             max_real_time = arg_intn(NULL, "max_real_time", INT_PLACE_HOLDER, 0, 1, "Max Real Time (ms)"),
-            max_memory = arg_intn(NULL, "max_memory", INT_PLACE_HOLDER, 0, 1, "Max Memory (byte)"),
+            max_memory = arg_strn(NULL, "max_memory", STR_PLACE_HOLDER, 0, 1, "Max Memory (byte)"),
             memory_limit_check_only = arg_intn(NULL, "memory_limit_check_only", INT_PLACE_HOLDER, 0, 1, "only check memory usage, do not setrlimit (default False)"),
-            max_stack = arg_intn(NULL, "max_stack", INT_PLACE_HOLDER, 0, 1, "Max Stack (byte, default 16M)"),
+            max_stack = arg_strn(NULL, "max_stack", STR_PLACE_HOLDER, 0, 1, "Max Stack (byte, default 16M)"),
             max_process_number = arg_intn(NULL, "max_process_number", INT_PLACE_HOLDER, 0, 1, "Max Process Number"),
-            max_output_size = arg_intn(NULL, "max_output_size", INT_PLACE_HOLDER, 0, 1, "Max Output Size (byte)"),
+            max_output_size = arg_strn(NULL, "max_output_size", STR_PLACE_HOLDER, 0, 1, "Max Output Size (byte)"),
 
             exe_path = arg_str1(NULL, "exe_path", STR_PLACE_HOLDER, "Exe Path"),
             input_path = arg_strn(NULL, "input_path", STR_PLACE_HOLDER, 0, 1, "Input Path"),
@@ -79,7 +81,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (max_memory->count > 0) {
-        _config.max_memory = (long) *max_memory->ival;
+        _config.max_memory = atol(max_memory->sval[0]);
     } else {
         _config.max_memory = UNLIMITED;
     }
@@ -91,7 +93,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (max_stack->count > 0) {
-        _config.max_stack = (long) *max_stack->ival;
+        _config.max_stack = atol(max_stack->sval[0]);
     } else {
         _config.max_stack = 16 * 1024 * 1024;
     }
@@ -103,7 +105,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (max_output_size->count > 0) {
-        _config.max_output_size = (long) *max_output_size->ival;
+        _config.max_output_size = atol(max_output_size->sval[0]);
     } else {
         _config.max_output_size = UNLIMITED;
     }

@@ -29,6 +29,7 @@ int _c_cpp_seccomp_rules(struct config *_config, bool allow_write_file) {
         SCMP_SYS(prlimit64),
         SCMP_SYS(read),
         SCMP_SYS(readlink),
+        SCMP_SYS(readlinkat),
         SCMP_SYS(readv),
         SCMP_SYS(rseq),
         SCMP_SYS(set_robust_list),
